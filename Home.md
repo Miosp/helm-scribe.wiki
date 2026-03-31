@@ -9,3 +9,76 @@ helm-scribe reads your values.yaml, extracts metadata from YAML comments, and pr
 No external services, no runtime dependencies. One binary, one command, two outputs.
 
 helm-scribe is an annotation-based tool. This means that most of the work (apart from describing the parameters), is done via comments, which contain annotations starting with `@`.
+
+# Quickstart
+
+## Install
+
+Pre-built binaries for Linux, macOS, and Windows (amd64/arm64) are available on the [GitHub Releases](https://github.com/Miosp/helm-scribe/releases) page.
+
+```sh
+go install github.com/miosp/helm-scribe@latest
+```
+
+
+## Add README markers
+
+Insert these where the parameters table should appear:
+
+```markdown
+<!-- helm-scribe:start -->
+<!-- helm-scribe:end -->
+```
+
+## Annotate values.yaml
+
+```yaml
+# @section Network
+
+# Service port
+# @min 1
+# @max 65535
+port: 80
+
+# Image pull policy
+# @type string
+# @enum [Always, IfNotPresent, Never]
+pullPolicy: IfNotPresent
+
+# Optional description
+# @type string?
+serviceDescription:
+
+# Internal setting
+# @skip
+reconcileInterval: 30s
+```
+
+## Run
+
+```sh
+helm-scribe
+```
+
+This writes a parameters table into your README and generates `values.schema.json` next to `values.yaml`.
+
+Preview without writing files:
+
+```sh
+helm-scribe --dry-run
+```
+
+## What gets generated
+
+**README table:**
+
+| Key | Description | Default |
+|---|---|---|
+| `port` | Service port | `80` |
+| `pullPolicy` | Image pull policy | `"IfNotPresent"` |
+| `serviceDescription` | Optional description | `null` |
+
+`reconcileInterval` is excluded by `@skip`.
+
+**Schema:** A JSON Schema draft-07 file with types, `enum`, `minimum`/`maximum`, nullable fields, and required-field logic. Helm validates values against this schema during `helm install` and `helm upgrade`.
+

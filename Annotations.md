@@ -356,7 +356,7 @@ The example is emitted as `8080` (integer), not `"8080"` (string).
 - README table: no visible effect
 - Schema: emits `"examples": [...]` containing the converted value
 
-## Combining annotations
+# Combining annotations
 
 Multiple annotations can be used together on a single key. Order does not matter — all annotations in a comment block are collected independently.
 

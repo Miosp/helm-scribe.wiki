@@ -82,3 +82,20 @@ helm-scribe --dry-run
 
 **Schema:** A JSON Schema draft-07 file with types, `enum`, `minimum`/`maximum`, nullable fields, and required-field logic. Helm validates values against this schema during `helm install` and `helm upgrade`.
 
+# Exit codes
+
+| Code | Meaning |
+|---|---|
+| 0 | Success |
+| 1 | Fatal error (missing files, parse failure) |
+| 2 | Warnings present with `--strict` (output files are still written) |
+
+# Warnings
+
+Printed to stderr. Common causes:
+
+- **Null without `@type`** -- schema entry accepts any value. Fix: add `# @type string?` or similar.
+- **Array without `@type` or `@item`** -- schema won't validate items. Fix: add `# @type string[]` or `# @item` annotations.
+- **Unknown `@type`** -- valid base types are `string`, `integer`, `number`, `boolean`, `object`.
+
+

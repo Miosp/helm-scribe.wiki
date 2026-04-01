@@ -16,6 +16,8 @@ helm-scribe is an annotation-based tool. This means that most of the work (apart
 
 Pre-built binaries for Linux, macOS, and Windows (amd64/arm64) are available on the [GitHub Releases](https://github.com/Miosp/helm-scribe/releases) page.
 
+or, if you wish to install with go:
+
 ```sh
 go install github.com/miosp/helm-scribe@latest
 ```

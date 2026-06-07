@@ -109,7 +109,7 @@ tags: []
 
 Without `@type`, a `null` YAML value produces an unconstrained schema entry (no `type` field) and triggers a warning. An empty array `[]` produces an `array` type with no item constraint, also triggering a warning.
 
-**Scalar types:** `string`, `integer`, `number`, `boolean`, `object`
+**Scalar types:** `string`, `integer`, `number`, `boolean`, `object`, `any`
 
 **Effect on outputs:**
 - README table: affects the Type column (when `--type-column` is enabled); no visible effect otherwise

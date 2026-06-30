@@ -149,6 +149,40 @@ Schema result: `service` can be `null` or an object with `description` (string o
 
 **Required field impact:** Nullable properties are never marked as required in the schema, even if they have a non-null default value.
 
+### Kubernetes types
+
+> Unreleased
+
+Instead of hand-writing a type's structure, annotate a field with a Kubernetes type. helm-scribe resolves it against an embedded, pinned Kubernetes JSON Schema and references the matching definition.
+
+```yaml
+# Compute resources
+# @type k8s:core/v1/ResourceRequirements
+resources: {}
+
+# A list of containers
+# @type k8s:core/v1/Container[]
+containers: []
+
+# Optional pod security context
+# @type k8s:core/v1/PodSecurityContext?
+securityContext:
+```
+
+**Syntax:** `k8s:<group>/<version>/<Kind>`. The `[]` (array) and `?` (nullable) modifiers work as described in [Type modifiers](#type-modifiers). Group names normalize to their package segment, so `networking.k8s.io/v1/Ingress` resolves the same as `networking/v1/Ingress`.
+
+The embedded schema is pinned to one Kubernetes version (`KubeSchemaVersion` in `kube/kube.go`). Only the definitions a chart actually uses are included in the output.
+
+**Effect on outputs:**
+- README table: the field shows as a single row whose Type column displays the GVK (`core/v1/ResourceRequirements`, with `?` when nullable). It is always a single row, even when its YAML value is a concrete object with sub-keys.
+- Schema: the field emits a `$ref` into a top-level `definitions` block containing only the transitive closure of referenced types. Nullability uses `anyOf` with `{"type": "null"}` — never a sibling `type` next to `$ref`. No `description` is attached (draft-07 ignores siblings of `$ref`), and Kubernetes-typed fields are never marked `required`.
+
+**Fallback and conflicts:**
+- An unknown GVK produces a warning, and the field falls back to a permissive object so the rest of the chart still validates.
+- `@enum`, `@min`, `@max`, `@pattern`, and `@item` on a Kubernetes-typed field are ignored with a warning, since the embedded schema governs the shape.
+
+> The embedded JSON Schema is sourced from [yannh/kubernetes-json-schema](https://github.com/yannh/kubernetes-json-schema) (Apache-2.0).
+
 ## `@item`
 
 > Available since `v0.1.0`

@@ -14,7 +14,7 @@ helm-scribe is an annotation-based tool. This means that most of the work (apart
 
 The generated `values.schema.json` is placed next to the values file by default. Use `--schema-file` to override the output path.
 
-The schema is a self-contained JSON Schema draft-07 document with no `$ref` or `$defs`. This ensures compatibility with Helm's built-in schema validator and Artifact Hub.
+The schema is a self-contained JSON Schema draft-07 document. Charts without Kubernetes types produce a flat schema with no `$ref` or `definitions`. When a field uses a [Kubernetes type](annotations#kubernetes-types) (`@type k8s:...`), the schema gains a top-level `definitions` block and the field references it with `$ref` — still draft-07 and compatible with Helm's built-in validator and Artifact Hub.
 
 A property is marked as required when any of the following hold:
 
@@ -52,6 +52,4 @@ Printed to stderr. Common causes:
 
 - **Null without `@type`** -- schema entry accepts any value. Fix: add `# @type string?` or similar.
 - **Array without `@type` or `@item`** -- schema won't validate items. Fix: add `# @type string[]` or `# @item` annotations.
-- **Unknown `@type`** -- valid base types are `string`, `integer`, `number`, `boolean`, `object`.
-
-
+- **Unknown `@type`** -- valid base types are `string`, `integer`, `number`, `boolean`, `object`, `any`, plus `k8s:<group>/<version>/<Kind>` references.

@@ -109,7 +109,7 @@ tags: []
 
 Without `@type`, a `null` YAML value produces an unconstrained schema entry (no `type` field) and triggers a warning. An empty array `[]` produces an `array` type with no item constraint, also triggering a warning.
 
-**Scalar types:** `string`, `integer`, `number`, `boolean`, `object`, `any` (unreleased)
+**Scalar types:** `string`, `integer`, `number`, `boolean`, `object`, `any` (since `v0.2.0`)
 
 **Effect on outputs:**
 - README table: affects the Type column (when `--type-column` is enabled); no visible effect otherwise
@@ -151,7 +151,7 @@ Schema result: `service` can be `null` or an object with `description` (string o
 
 ### Kubernetes types
 
-> Unreleased
+> Available since `v0.2.0`
 
 Instead of hand-writing a type's structure, annotate a field with a Kubernetes type. helm-scribe resolves it against an embedded, pinned Kubernetes JSON Schema and references the matching definition.
 
@@ -173,9 +173,22 @@ securityContext:
 
 The embedded schema is pinned to one Kubernetes version (`KubeSchemaVersion` in `kube/kube.go`). Only the definitions a chart actually uses are included in the output.
 
+#### Partial vs complete objects
+
+By default a Kubernetes-typed field is a partial overlay: the schema validates the types, enums, and structure of whatever subfields are present, but does not require any of the type's upstream `required` fields. This matches how Helm values work — values are partial and templates fill in the rest — so the chart's own values stay valid against the schema it generates.
+
+Append `!` to enforce a complete object, keeping the type's upstream `required` fields. This is useful when a value is inserted as a whole object rather than exposing individual knobs:
+
+```yaml
+# @type k8s:apps/v1/Deployment!
+deployment: {}
+```
+
+The `!` marker applies only to `k8s:` types and is unrelated to the `--strict` CLI flag. Placing it on a non-Kubernetes type is ignored with a warning. It combines with the array and nullable modifiers and is position-independent — both `k8s:core/v1/Container![]` and `k8s:core/v1/Container[]!` are accepted.
+
 **Effect on outputs:**
 - README table: the field shows as a single row whose Type column displays the GVK (`core/v1/ResourceRequirements`, with `?` when nullable). It is always a single row, even when its YAML value is a concrete object with sub-keys.
-- Schema: the field emits a `$ref` into a top-level `definitions` block containing only the transitive closure of referenced types. Nullability uses `anyOf` with `{"type": "null"}` — never a sibling `type` next to `$ref`. No `description` is attached (draft-07 ignores siblings of `$ref`), and Kubernetes-typed fields are never marked `required`.
+- Schema: the field emits a `$ref` into a top-level `definitions` block containing only the transitive closure of referenced types. Nullability uses `anyOf` with `{"type": "null"}` — never a sibling `type` next to `$ref`. No `description` is attached (draft-07 ignores siblings of `$ref`). By default the referenced definition drops its upstream `required` list (partial overlay); with the `!` marker the upstream `required` fields are kept (complete object). See [Partial vs complete objects](#partial-vs-complete-objects).
 
 **Fallback and conflicts:**
 - An unknown GVK produces a warning, and the field falls back to a permissive object so the rest of the chart still validates.
